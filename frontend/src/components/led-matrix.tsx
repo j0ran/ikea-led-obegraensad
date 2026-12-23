@@ -39,10 +39,21 @@ export const LedMatrix: Component<Props> = (props) => {
   // intensity is rendered once into a sprite and stamped with drawImage
   const glowSprites = new Map<number, HTMLCanvasElement>();
 
+  // the display drives the LEDs with linear PWM, so a pixel value is a linear
+  // light intensity; the browser paints in sRGB, so encode the linear value
+  // before drawing, otherwise mid-brightness pixels look darker on screen than
+  // on the panel
+  const linearToSrgb = (value: number) => {
+    const x = value / 255;
+    const srgb = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+    return Math.round(srgb * 255);
+  };
+
   const glowSprite = (intensity: number) => {
     let sprite = glowSprites.get(intensity);
     if (sprite) return sprite;
 
+    const srgb = linearToSrgb(intensity);
     sprite = document.createElement("canvas");
     const size = LED_SIZE + GLOW * 4;
     sprite.width = sprite.height = Math.ceil(size * dpr);
@@ -50,8 +61,8 @@ export const LedMatrix: Component<Props> = (props) => {
     if (spriteCtx) {
       spriteCtx.scale(dpr, dpr);
       spriteCtx.shadowBlur = GLOW * dpr;
-      spriteCtx.shadowColor = `rgb(255 255 255 / ${(intensity / 255) * 0.55})`;
-      spriteCtx.fillStyle = `rgb(${intensity}, ${intensity}, ${intensity})`;
+      spriteCtx.shadowColor = `rgb(255 255 255 / ${(srgb / 255) * 0.55})`;
+      spriteCtx.fillStyle = `rgb(${srgb}, ${srgb}, ${srgb})`;
       spriteCtx.fillRect(GLOW * 2, GLOW * 2, LED_SIZE, LED_SIZE);
     }
     glowSprites.set(intensity, sprite);
