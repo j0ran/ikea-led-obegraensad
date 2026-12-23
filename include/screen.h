@@ -95,6 +95,10 @@ public:
 
   void loadFromStorage();
   void persist();
+  // image-only persistence: save/load just the render buffer to/from one of
+  // the IMAGE_SLOTS image slots (slot 0 = the Draw plugin's "data" key)
+  void saveImageToSlot(uint8_t slot);
+  void loadImageFromSlot(uint8_t slot);
   uint8_t getBufferIndex(int index);
 
   void drawLine(int x1, int y1, int x2, int y2, int ledStatus, uint8_t brightness = MAX_BRIGHTNESS);

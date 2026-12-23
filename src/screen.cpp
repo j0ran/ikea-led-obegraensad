@@ -174,6 +174,38 @@ void Screen_::persist()
   storage.end();
 #endif
 }
+
+// maps an image slot number to its NVS key: slot 0 keeps the legacy Draw
+// "data" key, slots 1+ get their own "imgN" key
+static const char *imageSlotKey(uint8_t slot)
+{
+  static char key[8];
+  if (slot == 0)
+  {
+    return "data";
+  }
+  snprintf(key, sizeof(key), "img%d", slot);
+  return key;
+}
+
+void Screen_::saveImageToSlot(uint8_t slot)
+{
+#ifdef ENABLE_STORAGE
+  storage.begin("led-wall");
+  storage.putBytes(imageSlotKey(slot), renderBuffer_, ROWS * COLS);
+  storage.end();
+#endif
+}
+
+void Screen_::loadImageFromSlot(uint8_t slot)
+{
+#ifdef ENABLE_STORAGE
+  storage.begin("led-wall", true);
+  clear();
+  getStoredBytes(storage, imageSlotKey(slot), renderBuffer_, ROWS * COLS);
+  storage.end();
+#endif
+}
 // STORAGE END
 
 void Screen_::setup()

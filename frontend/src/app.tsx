@@ -20,6 +20,10 @@ export const App: Component = () => {
   const [activeTab, setActiveTab] = createSignal<"configuration" | "preview">(() =>
     canConfigure() ? "configuration" : "preview",
   );
+  // brush brightness for the draw canvas (1..255) and the image slot the
+  // Save/Load buttons target
+  const [brushBrightness, setBrushBrightness] = createSignal(255);
+  const [selectedSlot, setSelectedSlot] = createSignal(0);
 
   const wsMessage = (
     event:
@@ -34,7 +38,9 @@ export const App: Component = () => {
       | "brightness"
       | "brightness-schedule"
       | "goldelay"
-      | "power",
+      | "power"
+      | "save-slot"
+      | "load-slot",
     data?: Record<string, string | number | boolean> | { data: number[] },
   ) =>
     actions.send(
@@ -69,13 +75,13 @@ export const App: Component = () => {
   };
 
   const handlePersist = () => {
-    wsMessage("persist");
-    toast(`Saved current state`, 1500);
+    wsMessage("save-slot", { slot: selectedSlot() });
+    toast(`Saved to slot ${selectedSlot()}`, 1500);
   };
 
   const handleLoad = () => {
-    wsMessage("load");
-    toast(`Saved state loaded`, 1500);
+    wsMessage("load-slot", { slot: selectedSlot() });
+    toast(`Slot ${selectedSlot()} loaded`, 1500);
   };
 
   const handlePluginChange = (pluginId: number) => {
@@ -122,6 +128,7 @@ export const App: Component = () => {
       data={store.leds || []}
       indexData={rotatedMatrix()}
       brightness={store.brightness ?? store.baseBrightness ?? 255}
+      brushBrightness={brushBrightness()}
       onSetLed={(data) => {
         wsMessage("led", data);
       }}
@@ -139,19 +146,50 @@ export const App: Component = () => {
   ];
 
   const renderDrawControls = () => (
-    <div class="grid w-full grid-cols-4 gap-2">
-      <For each={drawActions}>
-        {(action) => (
-          <button
-            type="button"
-            onClick={action.onClick}
-            class={`btn flex-col gap-1 py-3 text-xs ${action.danger ? "btn-danger" : ""}`}
-          >
-            <i class={`fa-solid ${action.icon} text-base`} />
-            {action.label}
-          </button>
-        )}
-      </For>
+    <div class="flex w-full flex-col gap-3">
+      <label class="flex items-center gap-3 text-sm text-muted">
+        <i class="fa-regular fa-sun text-xs" />
+        <input
+          type="range"
+          min="1"
+          max="255"
+          aria-label="Brush brightness"
+          value={brushBrightness()}
+          onInput={(e) => setBrushBrightness(Number(e.currentTarget.value))}
+          class="w-full"
+        />
+        <i class="fa-solid fa-sun" />
+        <span class="w-10 shrink-0 text-right text-xs tabular-nums text-fg/80">
+          {brushBrightness()}
+        </span>
+      </label>
+      <label class="flex items-center gap-2 text-sm text-muted">
+        <span class="shrink-0 text-xs font-medium">Slot</span>
+        <select
+          class="input flex-1"
+          aria-label="Image slot"
+          value={selectedSlot()}
+          onChange={(e) => setSelectedSlot(Number(e.currentTarget.value))}
+        >
+          <For each={Array.from({ length: 10 }, (_, i) => i)}>
+            {(slot) => <option value={slot}>Slot {slot}</option>}
+          </For>
+        </select>
+      </label>
+      <div class="grid w-full grid-cols-4 gap-2">
+        <For each={drawActions}>
+          {(action) => (
+            <button
+              type="button"
+              onClick={action.onClick}
+              class={`btn flex-col gap-1 py-3 text-xs ${action.danger ? "btn-danger" : ""}`}
+            >
+              <i class={`fa-solid ${action.icon} text-base`} />
+              {action.label}
+            </button>
+          )}
+        </For>
+      </div>
     </div>
   );
 

@@ -8,6 +8,7 @@ interface Props {
   data: number[];
   indexData: number[];
   brightness: number;
+  brushBrightness?: number;
 }
 
 export const LedMatrix: Component<Props> = (props) => {
@@ -123,7 +124,7 @@ export const LedMatrix: Component<Props> = (props) => {
     e.preventDefault();
 
     setIsDrawing(true);
-    currentDrawValue = props.data[position.mappedIndex] > 0 ? 0 : 255;
+    currentDrawValue = props.data[position.mappedIndex] > 0 ? 0 : (props.brushBrightness ?? 255);
     props.onSetLed?.({ index: position.mappedIndex, status: currentDrawValue });
 
     const newState = props.data.map((led, i) =>

@@ -41,6 +41,7 @@
 #include "plugins/FireworkPlugin.h"
 #include "plugins/FlappyBirdPlugin.h"
 #include "plugins/GameOfLifePlugin.h"
+#include "plugins/ImagePlugin.h"
 #include "plugins/LinesPlugin.h"
 #include "plugins/MatrixRainPlugin.h"
 #include "plugins/MeteorShowerPlugin.h"
@@ -351,6 +352,13 @@ void baseSetup()
   pluginManager.addPlugin(new AdventCandlesPlugin());
   pluginManager.addPlugin(new ChristmasCountdownPlugin());
 #endif
+
+  // Static image slots 1..IMAGE_SLOTS-1 (slot 0 is the Draw plugin's own
+  // drawing). Registered last so the ids of the plugins above stay stable.
+  for (uint8_t slot = 1; slot < IMAGE_SLOTS; slot++)
+  {
+    pluginManager.addPlugin(new ImagePlugin(slot));
+  }
 
   Screen.clear();
   pluginManager.init();

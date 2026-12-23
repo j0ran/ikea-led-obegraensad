@@ -70,6 +70,11 @@ constexpr uint8_t MAX_BRIGHTNESS = 255;
 constexpr uint8_t MIN_EDGE_BRIGHTNESS = 16;
 constexpr uint16_t TOTAL_PIXELS = ROWS * COLS;
 
+// persistent image slots: slot 0 is the Draw plugin's own drawing (legacy
+// "data" key), slots 1..IMAGE_SLOTS-1 are shown by the static "Image N"
+// plugins registered in main.cpp
+constexpr uint8_t IMAGE_SLOTS = 10;
+
 // set your city or coords (https://github.com/chubin/wttr.in)
 #define WEATHER_LOCATION "Hamburg"
 

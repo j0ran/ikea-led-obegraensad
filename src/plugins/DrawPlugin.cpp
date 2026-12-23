@@ -22,7 +22,9 @@ void DrawPlugin::websocketHook(JsonDocument &request)
   {
     if (!strcmp(event, "led"))
     {
-      Screen.setPixelAtIndex(request["index"], request["status"]);
+      uint8_t status = request["status"];
+      // status carries the grey value (0 = off, 1..255 = brightness)
+      Screen.setPixelAtIndex(request["index"], status ? 1 : 0, status);
     }
     else if (!strcmp(event, "clear"))
     {
@@ -44,6 +46,18 @@ void DrawPlugin::websocketHook(JsonDocument &request)
     else if (!strcmp(event, "load"))
     {
       Screen.loadFromStorage();
+
+#ifdef ENABLE_SERVER
+      sendInfo();
+#endif
+    }
+    else if (!strcmp(event, "save-slot"))
+    {
+      Screen.saveImageToSlot(request["slot"]);
+    }
+    else if (!strcmp(event, "load-slot"))
+    {
+      Screen.loadImageFromSlot(request["slot"]);
 
 #ifdef ENABLE_SERVER
       sendInfo();
